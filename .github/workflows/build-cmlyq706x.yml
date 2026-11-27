@@ -99,6 +99,26 @@ jobs:
         run: |
           make -j"${JOBS}" download || make -j1 download
 
+      - name: DTS preflight
+        shell: bash
+        run: |
+          set -x
+          KDIR=$(ls -d build_dir/target-*/linux-ipq50xx_arm/linux-5.4-qsdk-* | head -1)
+          echo "KDIR=$KDIR"
+          echo "===== ipq5018-memory.dtsi (1-45) ====="
+          sed -n '1,45p' "$KDIR/arch/arm64/boot/dts/qcom/ipq5018-memory.dtsi" || true
+          echo "===== ipq5018.dtsi head (1-30) ====="
+          sed -n '1,30p' "$KDIR/arch/arm64/boot/dts/qcom/ipq5018.dtsi" || true
+          echo "===== grep include memory ====="
+          grep -n 'include' "$KDIR/arch/arm64/boot/dts/qcom/ipq5018.dtsi" || true
+          DTS=target/linux/ipq50xx/dts/ipq5000-cmlyq706x.dts
+          cpp -nostdinc -I"$KDIR/arch/arm/boot/dts" -I"$KDIR/arch/arm64/boot/dts/qcom" -I"$KDIR/include" \
+              -undef -D__DTS__ -x assembler-with-cpp -o /tmp/pp.dts "$DTS"
+          echo "===== preprocessed first 80 lines ====="
+          sed -n '1,80p' /tmp/pp.dts
+          dtc -I dts -O dtb -o /tmp/pp.dtb /tmp/pp.dts
+          echo "PREFLIGHT_OK"
+
       - name: Build firmware
         run: |
           set -o pipefail
