@@ -184,7 +184,8 @@ define Device/cmlyq706x
   IMAGES := nand-factory.ubi sysupgrade.bin
   IMAGE/nand-factory.ubi := append-ubi
   IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
-  DEVICE_PACKAGES := $(H3C_QSDK_PACKAGES)
+  # Wireless relay (WiFi repeater, station+AP bridged via relayd)
+  DEVICE_PACKAGES := $(H3C_QSDK_PACKAGES) relayd luci-proto-relay
 endef
 TARGET_DEVICES += cmlyq706x
 
