@@ -11,6 +11,13 @@
  *   - UBI rootfs: single volume pair, mtd rootfs @0x900000 (0x7700000 long),
  *     booted by the on-board U-Boot with "ubi part rootfs / ubi read kernel"
  *   - leds: pwr gpio31, mesh gpio33, both active-low
+ *   - buttons: reset gpio32, mesh/wps gpio34, both active-low, pull-up
+ *
+ * GPIO map cross-checked against FlyFish-go/IPQ50XX-Uboot issue #2, which
+ * lists the U-Boot v0.2.0 board parameters for this exact machine
+ * (MP02.1 / board id 0x8040000): serial 28/29, buttons 32/34, LEDs 31/33,
+ * switch reset 26. Note this differs from LYW-30M (MP03.3 / 0x8040002),
+ * whose console is on gpio20/21 -- do not reuse that map here.
  *
  * WiFi is intentionally disabled in this first bring-up image: the ath11k
  * BDF for this exact front-end has not been extracted yet, so the radios are
@@ -54,6 +61,26 @@
 			label = "blue:mesh";
 			gpios = <&tlmm 33 GPIO_ACTIVE_LOW>;
 			default-state = "off";
+		};
+	};
+
+	gpio-keys {
+		compatible = "gpio-keys";
+		pinctrl-0 = <&button_pins>;
+		pinctrl-names = "default";
+
+		reset {
+			label = "reset";
+			gpios = <&tlmm 32 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_RESTART>;
+			debounce-interval = <60>;
+		};
+
+		wps {
+			label = "wps";
+			gpios = <&tlmm 34 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_WPS_BUTTON>;
+			debounce-interval = <60>;
 		};
 	};
 
@@ -118,6 +145,22 @@
 
 		led_mesh {
 			pins = "gpio33";
+			function = "gpio";
+			drive-strength = <8>;
+			bias-pull-up;
+		};
+	};
+
+	button_pins: button_pins {
+		btn_reset {
+			pins = "gpio32";
+			function = "gpio";
+			drive-strength = <8>;
+			bias-pull-up;
+		};
+
+		btn_wps {
+			pins = "gpio34";
 			function = "gpio";
 			drive-strength = <8>;
 			bias-pull-up;
