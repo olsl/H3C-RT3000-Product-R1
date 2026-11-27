@@ -164,6 +164,30 @@ define Device/h3c_nx30_hw_d_installer_ram
 endef
 TARGET_DEVICES += h3c_nx30_hw_d_installer_ram
 
+# CMLYQ706X (CUCC VS010 / Lingyan LYW-30M), IPQ5018 + QCN6122 + QCA8337,
+# 128 MiB SPI-NAND with a single UBI rootfs volume starting at 0x900000.
+define Device/cmlyq706x
+  $(call Device/FitImage)
+  $(call Device/UbiFit)
+  SOC := ipq5000
+  DEVICE_DTS := ipq5000-cmlyq706x
+  KERNEL = kernel-bin | lzma | fit lzma $$(KDIR)/image-ipq5000-cmlyq706x.dtb
+  UBI_ROOTFS_NAME := rootfs
+  DEVICE_VENDOR := CMCC
+  DEVICE_MODEL := CMLYQ706X
+  DEVICE_ALT0_VENDOR := CUCC
+  DEVICE_ALT0_MODEL := VS010
+  BLOCKSIZE := 128k
+  PAGESIZE := 2048
+  DEVICE_DTS_CONFIG := config@mp02.1
+  SUPPORTED_DEVICES := cmcc,cmlyq706x
+  IMAGES := nand-factory.ubi sysupgrade.bin
+  IMAGE/nand-factory.ubi := append-ubi
+  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
+  DEVICE_PACKAGES := $(H3C_QSDK_PACKAGES)
+endef
+TARGET_DEVICES += cmlyq706x
+
 define Device/h3c_rt3000
   $(call Device/FitImage)
   $(call Device/UbiFit)
