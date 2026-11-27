@@ -239,14 +239,14 @@
 		local-mac-address = [000000000000];
 		phy-mode = "sgmii";
 	};
-}
+};
 
 &mdio0 {
 	status = "ok";
 	ethernet-phy@0 {
 		reg = <7>;
 	};
-}
+};
 
 &mdio1 {
 	status = "ok";
