@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+// CMLYQ706X / CUCC VS010 / LYW-30M - board AP-MP02.1, machid 0x8040000
+// GPIO per vendor table: keys 32(reset)/34(wps), leds 31(red)/33(green),
+// uart 28/29 and switch reset 26 / mdio 36/37 inherited from mp02.dtsi
+
+#include "ipq5018-magic-mp02.dtsi"
+
+/ {
+	model = "CMLY CMLYQ706X";
+	compatible = "cmly,cmlyq706x", "qcom,ipq5018";
+
+	keys {
+		compatible = "gpio-keys";
+		pinctrl-0 = <&button_pins_706x>;
+		pinctrl-names = "default";
+
+		button-reset {
+			label = "reset";
+			gpios = <&tlmm 32 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_RESTART>;
+		};
+
+		button-wps {
+			label = "wps";
+			gpios = <&tlmm 34 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_WPS_BUTTON>;
+		};
+	};
+
+	leds {
+		compatible = "gpio-leds";
+		pinctrl-0 = <&led_pins_706x>;
+		pinctrl-names = "default";
+
+		led_status_red: led-0 {
+			color = <LED_COLOR_ID_RED>;
+			function = LED_FUNCTION_STATUS;
+			gpios = <&tlmm 31 GPIO_ACTIVE_HIGH>;
+		};
+
+		led_status_green: led-1 {
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_STATUS;
+			gpios = <&tlmm 33 GPIO_ACTIVE_HIGH>;
+		};
+	};
+};
+
+&tlmm {
+	button_pins_706x: button-state-706x {
+		button-pins-706x {
+			pins = "gpio32", "gpio34";
+			function = "gpio";
+			drive-strength = <8>;
+			bias-pull-up;
+		};
+	};
+
+	led_pins_706x: led-state-706x {
+		led-pins-706x {
+			pins = "gpio31", "gpio33";
+			function = "gpio";
+			drive-strength = <8>;
+			bias-disable;
+		};
+	};
+};
